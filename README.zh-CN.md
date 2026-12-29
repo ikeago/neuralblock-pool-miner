@@ -1,8 +1,10 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.5 矿池专版
+# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.7 矿池专版
 
-**HiveOS** · [beta4.6 安装指南](HiveOS/README.zh-CN.md) · [已签名的 HiveOS 测试版](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.6) · 尚未在真实 HiveOS 矿机上测试。
+[Ikeago-Pool-beta4.7.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Pool-beta4.7.tar.xz) · [Ikeago-Verify-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-beta4.7.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta4.7/HiveOS/README.zh-CN.md)
 
-[English](README.md) · [下载 beta4.5](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.5)
+新版逐卡调优支持桌面版 RTX 3070 Ti、3090、4070 Ti、4070 Ti SUPER 和 5080。系统会检查显存并重复测试候选配置。若提升不足则保留原设置。
+
+[English](README.md) · [下载 beta4.7](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.7)
 
 **按有效挖矿时间强制收取 2% 开发者费。** 此非官方 NVIDIA 矿工仅连接 Rector 的矿池 `pool.neuralblockco.fun:7400`。矿池费用另计。用户累计有效挖矿 49 分钟后，矿工会建立独立连接，可在最多 60 秒内启动兼容的开发者任务。错过的时间免收。开发者收款地址和计时细节见 README.md。真实开发者费到账情况尚未验证。 只需公开收款地址，切勿输入私钥或助记词。
 
@@ -10,7 +12,7 @@
 
 ## 语言设置
 
-beta4.5 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
+beta4.7 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
 
 ```sh
 ./nb-miner-gpu --lang zh-CN --help
@@ -19,14 +21,14 @@ beta4.5 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值�
 
 ## 验证下载
 
-请下载同一版本的两个附件。先只解压验证 ZIP，核对 `Ikeago.pem` 的 SHA-256 指纹是否与可信值 `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec` 一致。在同一目录中验证压缩包签名。
+请下载上方对应平台的压缩包和验签 ZIP。先只解压验证 ZIP，核对 `Ikeago.pem` 的 SHA-256 指纹是否与可信值 `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec` 一致。在同一目录中验证压缩包签名。
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.5.tar.xz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.7.tar.xz
 ```
 
-仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。 请保留 beta4.4 以便回退。
+仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。 请保留 旧版 以便回退。
 
 ## 首次运行
 

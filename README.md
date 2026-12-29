@@ -1,6 +1,8 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.5 POOL ONLY
+# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.7 POOL ONLY
 
-**HiveOS** · [Beta 4.6 installation guide](HiveOS/README.md) · [Signed HiveOS prerelease](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.6) · Physical rig testing pending.
+[Ikeago-Pool-beta4.7.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Pool-beta4.7.tar.xz) · [Ikeago-Verify-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-beta4.7.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta4.7/HiveOS/README.md)
+
+Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 4070 Ti SUPER and 5080 cards. It checks free VRAM and repeats the test before changing settings.
 
 **Mandatory 2% developer fee based on active mining time.** This unofficial beta automatically runs the fee schedule whenever you mine. Pool fees are separate. Use only a public payout address. Never enter a private key or seed phrase.
 
@@ -77,14 +79,14 @@ The helper writes counters locally and does not upload them. It samples every fi
 
 ## Verify the release
 
-Download the miner archive and matching verification ZIP from [the beta4.5 release](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.5). Extract only the ZIP first. Compare the public key fingerprint with your trusted value `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec`. Check the archive signature before extracting or executing the miner.
+Download the miner archive and matching verification ZIP from [the beta4.7 release](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.7). Extract only the ZIP first. Compare the public key fingerprint with your trusted value `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec`. Check the archive signature before extracting or executing the miner.
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.5.tar.xz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.7.tar.xz
 ```
 
-Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep beta4.4 for rollback.
+Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep the previous version for rollback.
 
 ## First run
 

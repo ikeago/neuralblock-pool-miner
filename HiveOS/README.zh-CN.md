@@ -1,4 +1,8 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.6 矿池专版
+# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.7 矿池专版
+
+[ikeagoneu-0.2.0_beta4.7.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/ikeagoneu-0.2.0_beta4.7.tar.gz) · [Ikeago-Verify-HiveOS-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-HiveOS-beta4.7.zip)
+
+新版逐卡调优支持桌面版 RTX 3070 Ti、3090、4070 Ti、4070 Ti SUPER 和 5080。系统会检查显存并重复测试候选配置。若提升不足则保留原设置。
 
 [English](README.md)
 
@@ -8,7 +12,7 @@
 
 需要基于 Ubuntu 22.04 的 x86-64 HiveOS、支持 CUDA 13 的 NVIDIA 驱动、Python 3.10、Bash、curl、zstd、sha256sum 和至少 25 GiB 可用空间。首次启动会下载并校验训练数据。后续启动会重新校验并复用 `/var/lib/ikeagoneu/lanes`，无需重复下载。校验失败时程序停止，不自动覆盖现有文件。
 
-在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta4.6.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
+在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta4.7.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
 
 离线测试时，先验证签名，确认测试矿机没有同名的 `ikeagoneu` 目录，再解压到 `/hive/miners/custom/`。进入新目录，执行 `sha256sum -c SHA256SUMS`，全部通过后再启动。如果 HiveOS 支持预装的自定义矿工，安装地址可留空。如果面板要求填写网址，请将同一份已验证的压缩包放在可信的 HTTPS 服务器上。不要使用普通 Linux 版安装包。
 
@@ -32,7 +36,7 @@
 
 ## 语言设置
 
-beta4.6 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
+beta4.7 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
 
 ```sh
 ./nb-miner-gpu --lang zh-CN --help
@@ -41,35 +45,36 @@ beta4.6 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值�
 
 ## 验证下载
 
-请下载同一版本的两个附件。先只解压验证 ZIP，核对 `Ikeago.pem` 的 SHA-256 指纹是否与可信值 `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec` 一致。在同一目录中验证压缩包签名。
+请下载上方对应平台的压缩包和验签 ZIP。先只解压验证 ZIP，核对 `Ikeago.pem` 的 SHA-256 指纹是否与可信值 `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec` 一致。在同一目录中验证压缩包签名。
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.6.tar.gz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.7.tar.gz
 ```
 
 仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。
 
-## 首次运行
+## 手动启动与训练文件排错
 
-请使用支持 CUDA 13 的 NVIDIA 驱动。Windows 用户在 Windows 中安装驱动，在 WSL2 中运行矿工。请使用普通用户，将训练数据缓存放在 Linux 文件系统中，预留约 25 GiB 磁盘空间用于数据、解压和缓存。下载脚本需要 bash、curl、zstd、sha256sum 和 coreutils，也可以复用已验证的训练数据目录。
+正常情况下飞行表会自动下载并校验训练文件。手动排查时先停止飞行表上的矿工，并确认有 25 GiB 可用磁盘空间。请在已验签并安装的目录中使用以下命令。每步成功后再继续。
 
 ```sh
+cd /hive/miners/custom/ikeagoneu
 sha256sum -c SHA256SUMS
 nvidia-smi
-./nb-miner-gpu --lang zh-CN --plan
-./nb-miner-gpu --lang zh-CN --selftest
-./get-lanes.sh
+./nb-miner-gpu --selftest --devices 0
+mkdir -p /var/lib/ikeagoneu
+(cd /var/lib/ikeagoneu && bash /hive/miners/custom/ikeagoneu/get-lanes.sh)
 ```
 
-请逐条执行，任何一步失败都应停止。下载脚本会下载两个固定版本的主网训练文件，解压前后均校验 SHA-256，也会校验已有文件。建议使用新目录。首次运行准备文件可能较慢。
+出现找不到训练文件的错误时，请检查下方命令中的绝对路径。自检结束后程序会退出。请重新启动飞行表，或单独运行以下手动命令。
 
 ## 连接矿池
 
 请将示例中的 `YOUR_PUBLIC_ADDRESS.rig1` 整体替换为自己的主网公开收款地址、英文句点和矿机名。启动前核对地址，并向矿池确认服务器地址、条款和最低付款额。此版本仅支持 `pool.neuralblockco.fun:7400`，不支持其他矿池、独立挖矿或 regtest。
 
 ```sh
-./nb-miner-gpu --lang zh-CN --node pool.neuralblockco.fun:7400 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+./nb-miner-gpu --lang zh-CN --node pool.neuralblockco.fun:7400 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
 按 Ctrl+C 停止。压缩包不会安装系统服务。请保留旧版以便回退。
@@ -104,7 +109,7 @@ nvidia-smi
 此模式错开显卡初始化和模型上传，限制并行下载，并在兼容会话之间复用已校验的数据。后台参考验证依次进行，繁忙时可能跳过更多抽样。启动和切换任务可能更慢。
 
 ```sh
-NB_TRACE_MEMORY=1 ./auto --lang zh-CN --low-ram --devices 0,1 --workers 1 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+NB_TRACE_MEMORY=1 ./auto --lang zh-CN --low-ram --devices 0,1 --workers 1 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
 单卡使用 `--devices 0`，三卡使用 `--devices 0,1,2`。编号之间不加空格。同一进程可以共享数据，各进程的内部缓存相互独立。显卡仍各自使用自己的显存。
@@ -118,7 +123,7 @@ NB_TRACE_MEMORY=1 ./auto --lang zh-CN --low-ram --devices 0,1 --workers 1 --data
 请先完成签名验证和安装，从单卡开始并保留旧版。
 
 ```sh
-NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --lang zh-CN --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --lang zh-CN --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
 服务内存限制为 13 GiB 的配置和 RTX 5060 Ti 直通环境尚未验证。若占用持续逼近上限或验证失败，请停止运行。
@@ -147,7 +152,7 @@ python3 watch-memory.py PID > memory.csv
 
 ## 调优和限制
 
-用 `./auto` 代替 `./nb-miner-gpu` 即可逐卡调优。辅助脚本检测 Linux 和 cgroup v2 的可用内存，在低内存模式下设置分配参数。显式指定工作线程数、批量或诊断选项时不会自动调优。也可运行 `./nb-miner-gpu --autotune --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1`，不同时指定批量或工作线程数。结果只在当前进程内有效。用 `--autotune --plan` 预览。
+用 `./auto` 代替 `./nb-miner-gpu` 即可逐卡调优。辅助脚本检测 Linux 和 cgroup v2 的可用内存，在低内存模式下设置分配参数。显式指定工作线程数、批量或诊断选项时不会自动调优。也可运行 `./nb-miner-gpu --autotune --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1`，不同时指定批量或工作线程数。结果只在当前进程内有效。用 `--autotune --plan` 预览。
 
 `NB_LOW_VRAM=1` 增加显存余量。`NB_DOWNLOAD_PARTS` 取值 1 至 8，默认 4，启用 `NB_LOW_RAM=1` 时最多为 4。`NB_TRACE_TRANSFERS=1` 和 `NB_TRACE_MEMORY=1` 开启诊断，请勿公开原始日志。显存估算包括绑定和数据及验证工作区。显存较少时，可能无法执行可选的矿池回放验证。矿工仍会进行参考验证和出块复核。
 
