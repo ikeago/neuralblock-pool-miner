@@ -1,5 +1,7 @@
 # Ikeago NeuralBlock RTX 20/30/40/50 · beta4.5 矿池专版
 
+**HiveOS** · [beta4.6 安装指南](HiveOS/README.zh-CN.md) · [已签名的 HiveOS 测试版](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.6) · 尚未在真实 HiveOS 矿机上测试。
+
 [English](README.md) · [下载 beta4.5](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.5)
 
 **按有效挖矿时间强制收取 2% 开发者费。** 此非官方 NVIDIA 矿工仅连接 Rector 的矿池 `pool.neuralblockco.fun:7400`。矿池费用另计。用户累计有效挖矿 49 分钟后，矿工会建立独立连接，可在最多 60 秒内启动兼容的开发者任务。错过的时间免收。开发者收款地址和计时细节见 README.md。真实开发者费到账情况尚未验证。 只需公开收款地址，切勿输入私钥或助记词。

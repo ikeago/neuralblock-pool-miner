@@ -1,5 +1,7 @@
 # Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.5 POOL ONLY
 
+**HiveOS** · [Beta 4.6 installation guide](HiveOS/README.md) · [Signed HiveOS prerelease](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.6) · Physical rig testing pending.
+
 **Mandatory 2% developer fee based on active mining time.** This unofficial beta automatically runs the fee schedule whenever you mine. Pool fees are separate. Use only a public payout address. Never enter a private key or seed phrase.
 
 Linux x86-64 and WSL2 with a supported NVIDIA RTX GPU (SM 75, 80, 86, 89 or 120), glibc 2.39 or newer and a CUDA 13 capable driver. Mining is restricted to `pool.neuralblockco.fun:7400`.
