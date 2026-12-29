@@ -1,6 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.7 POOL ONLY
+# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.8 POOL ONLY
 
-[Ikeago-Pool-beta4.7.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Pool-beta4.7.tar.xz) · [Ikeago-Verify-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-beta4.7.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta4.7/HiveOS/README.md)
+## Automatic training data setup
+
+Direct launches and `./auto` now check the two pinned mainnet files at startup. With no `--data` or with `--data lanes`, the miner looks in the current folder's `lanes`, then `/var/lib/ikeagoneu/lanes`, then `lanes` beside the binary. Complete pairs take priority over partial sets. A fresh install downloads to the current folder's `lanes` or the persistent HiveOS directory under HiveOS. The flight sheet uses the persistent directory explicitly. Any other explicit path selects that directory alone.
+
+Allow 25 GiB free on a Linux filesystem. Install bash, coreutils, curl, zstd and util-linux (flock). Run `./nb-miner-gpu --prepare-lanes` to check or download without mining. Use `NB_OFFLINE_LANES=1` to prevent lane downloads. If verification fails, inspect the reported file or choose a fresh directory. Existing files are never replaced. Self-tests and planning do not fetch training data.
+
+[Ikeago-Pool-beta4.8.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/Ikeago-Pool-beta4.8.tar.xz) · [Ikeago-Verify-beta4.8.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/Ikeago-Verify-beta4.8.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta4.8/HiveOS/README.md)
 
 Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 4070 Ti SUPER and 5080 cards. It checks free VRAM and repeats the test before changing settings.
 
@@ -79,11 +85,11 @@ The helper writes counters locally and does not upload them. It samples every fi
 
 ## Verify the release
 
-Download the miner archive and matching verification ZIP from [the beta4.7 release](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.7). Extract only the ZIP first. Compare the public key fingerprint with your trusted value `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec`. Check the archive signature before extracting or executing the miner.
+Download the miner archive and matching verification ZIP from [the beta4.8 release](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.8). Extract only the ZIP first. Compare the public key fingerprint with your trusted value `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec`. Check the archive signature before extracting or executing the miner.
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.7.tar.xz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.8.tar.xz
 ```
 
 Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep the previous version for rollback.
@@ -97,7 +103,7 @@ sha256sum -c SHA256SUMS
 nvidia-smi
 ./nb-miner-gpu --plan
 ./nb-miner-gpu --selftest
-./get-lanes.sh
+./nb-miner-gpu --prepare-lanes
 ```
 
 Run self-test on an idle card before mining. Stop on failure. The helper downloads the two pinned NeuralBlock mainnet training files, checks their compressed SHA-256 digests before extraction and checks the expanded files, including existing files. Use a fresh directory. The first launch may need extra time to prepare local files.

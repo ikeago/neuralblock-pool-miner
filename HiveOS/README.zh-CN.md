@@ -1,6 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.7 矿池专版
+# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.8 矿池专版
 
-[ikeagoneu-0.2.0_beta4.7.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/ikeagoneu-0.2.0_beta4.7.tar.gz) · [Ikeago-Verify-HiveOS-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-HiveOS-beta4.7.zip)
+## 自动准备训练数据
+
+直接启动和使用 `./auto` 都会校验两个固定版本的主网文件。省略 `--data` 或使用 `--data lanes` 时，依次检查当前目录的 `lanes`、`/var/lib/ikeagoneu/lanes` 和程序旁的 `lanes`，优先选择文件齐全的目录。首次下载默认使用当前目录的 `lanes`，HiveOS 使用持久化目录。飞行表直接指定该目录。指定其他路径时只使用该路径。
+
+请在 Linux 文件系统保留 25 GiB 空间并安装 bash、coreutils、curl、zstd 和 util-linux（flock）。单独运行 `./nb-miner-gpu --prepare-lanes` 可校验或下载数据，不启动挖矿。设置 `NB_OFFLINE_LANES=1` 可禁止下载训练数据。校验失败时请检查对应文件或选择新目录，程序不会覆盖已有文件。自检和调优预览不会下载训练数据。
+
+[ikeagoneu-0.2.0_beta4.8.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/ikeagoneu-0.2.0_beta4.8.tar.gz) · [Ikeago-Verify-HiveOS-beta4.8.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/Ikeago-Verify-HiveOS-beta4.8.zip)
 
 新版逐卡调优支持桌面版 RTX 3070 Ti、3090、4070 Ti、4070 Ti SUPER 和 5080。系统会检查显存并重复测试候选配置。若提升不足则保留原设置。
 
@@ -12,7 +18,7 @@
 
 需要基于 Ubuntu 22.04 的 x86-64 HiveOS、支持 CUDA 13 的 NVIDIA 驱动、Python 3.10、Bash、curl、zstd、sha256sum 和至少 25 GiB 可用空间。首次启动会下载并校验训练数据。后续启动会重新校验并复用 `/var/lib/ikeagoneu/lanes`，无需重复下载。校验失败时程序停止，不自动覆盖现有文件。
 
-在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta4.7.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
+在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta4.8.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
 
 离线测试时，先验证签名，确认测试矿机没有同名的 `ikeagoneu` 目录，再解压到 `/hive/miners/custom/`。进入新目录，执行 `sha256sum -c SHA256SUMS`，全部通过后再启动。如果 HiveOS 支持预装的自定义矿工，安装地址可留空。如果面板要求填写网址，请将同一份已验证的压缩包放在可信的 HTTPS 服务器上。不要使用普通 Linux 版安装包。
 
@@ -36,7 +42,7 @@
 
 ## 语言设置
 
-beta4.7 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
+beta4.8 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
 
 ```sh
 ./nb-miner-gpu --lang zh-CN --help
@@ -49,7 +55,7 @@ beta4.7 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值�
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.7.tar.gz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.8.tar.gz
 ```
 
 仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。
@@ -64,7 +70,7 @@ sha256sum -c SHA256SUMS
 nvidia-smi
 ./nb-miner-gpu --selftest --devices 0
 mkdir -p /var/lib/ikeagoneu
-(cd /var/lib/ikeagoneu && bash /hive/miners/custom/ikeagoneu/get-lanes.sh)
+./nb-miner-gpu --prepare-lanes --data /var/lib/ikeagoneu/lanes
 ```
 
 出现找不到训练文件的错误时，请检查下方命令中的绝对路径。自检结束后程序会退出。请重新启动飞行表，或单独运行以下手动命令。

@@ -1,6 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.7 POOL ONLY
+# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.8 POOL ONLY
 
-[ikeagoneu-0.2.0_beta4.7.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/ikeagoneu-0.2.0_beta4.7.tar.gz) · [Ikeago-Verify-HiveOS-beta4.7.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.7/Ikeago-Verify-HiveOS-beta4.7.zip)
+## Automatic training data setup
+
+Direct launches and `./auto` now check the two pinned mainnet files at startup. With no `--data` or with `--data lanes`, the miner looks in the current folder's `lanes`, then `/var/lib/ikeagoneu/lanes`, then `lanes` beside the binary. Complete pairs take priority over partial sets. A fresh install downloads to the current folder's `lanes` or the persistent HiveOS directory under HiveOS. The flight sheet uses the persistent directory explicitly. Any other explicit path selects that directory alone.
+
+Allow 25 GiB free on a Linux filesystem. Install bash, coreutils, curl, zstd and util-linux (flock). Run `./nb-miner-gpu --prepare-lanes` to check or download without mining. Use `NB_OFFLINE_LANES=1` to prevent lane downloads. If verification fails, inspect the reported file or choose a fresh directory. Existing files are never replaced. Self-tests and planning do not fetch training data.
+
+[ikeagoneu-0.2.0_beta4.8.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/ikeagoneu-0.2.0_beta4.8.tar.gz) · [Ikeago-Verify-HiveOS-beta4.8.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.8/Ikeago-Verify-HiveOS-beta4.8.zip)
 
 Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 4070 Ti SUPER and 5080 cards. It checks free VRAM and repeats the test before changing settings.
 
@@ -12,7 +18,7 @@ Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 
 
 Use Ubuntu 22.04 based HiveOS x86-64, a CUDA 13 capable NVIDIA driver, Python 3.10, Bash, curl, zstd, sha256sum and at least 25 GiB free. First start downloads and verifies the training data. Later starts verify and reuse `/var/lib/ikeagoneu/lanes` across miner updates. A failed check stops startup and leaves existing files untouched.
 
-Choose Custom miner on the flight sheet. The installation URL must point directly over HTTPS to the verified archive named `ikeagoneu-0.2.0_beta4.7.tar.gz`. The verification ZIP and release page cannot be used as installation URLs. Verify the signature separately before trusting a download.
+Choose Custom miner on the flight sheet. The installation URL must point directly over HTTPS to the verified archive named `ikeagoneu-0.2.0_beta4.8.tar.gz`. The verification ZIP and release page cannot be used as installation URLs. Verify the signature separately before trusting a download.
 
 For a private test without a URL, verify the signature first, then extract the archive under `/hive/miners/custom/` on a test rig with no existing `ikeagoneu` directory. Check `sha256sum -c SHA256SUMS` inside the new directory before launch. Leave the installation URL blank if your HiveOS client permits a preinstalled custom miner. If the dashboard requires a URL, use the same verified archive on a trusted HTTPS host. Do not point the flight sheet at the standard Linux package.
 
@@ -109,7 +115,7 @@ Download the miner archive and matching verification ZIP from the same HiveOS te
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.7.tar.gz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.8.tar.gz
 ```
 
 Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep your previous miner and flight sheet for rollback.
@@ -124,7 +130,7 @@ sha256sum -c SHA256SUMS
 nvidia-smi
 ./nb-miner-gpu --selftest --devices 0
 mkdir -p /var/lib/ikeagoneu
-(cd /var/lib/ikeagoneu && bash /hive/miners/custom/ikeagoneu/get-lanes.sh)
+./nb-miner-gpu --prepare-lanes --data /var/lib/ikeagoneu/lanes
 ```
 
 If you see “cannot load the lane files”, check the absolute path below. The self-test exits when finished. Resume the flight sheet or run the manual command below, one at a time.
