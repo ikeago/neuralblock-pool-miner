@@ -1,2 +1,131 @@
-# neuralblock-pool-miner
-Unofficial NeuralBlock GPU pool miner for Linux and WSL2, NVIDIA sm_120. 2% developer time target. Pool only.
+# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.5 POOL ONLY
+
+**Mandatory 2% developer fee based on active mining time.** This unofficial beta automatically runs the fee schedule whenever you mine. Pool fees are separate. Use only a public payout address. Never enter a private key or seed phrase.
+
+Linux x86-64 and WSL2 with a supported NVIDIA RTX GPU (SM 75, 80, 86, 89 or 120), glibc 2.39 or newer and a CUDA 13 capable driver. Mining is restricted to `pool.neuralblockco.fun:7400`.
+
+[简体中文安装和使用指南](README.zh-CN.md) · [All releases](https://github.com/ikeago/neuralblock-pool-miner/releases)
+
+## Language
+
+Beta 4.5 detects Simplified Chinese using the first nonempty value of `LC_ALL`, `LC_MESSAGES` and `LANG`. Chinese (China, Singapore and Hans) selects Simplified Chinese. Other locales default to English. Use `--lang zh-CN`, `--lang en` or `--lang auto` with either executable. If software parses your status lines, use `--lang en`. Diagnostic traces, external driver messages and some low-level errors may remain in English.
+
+```sh
+./nb-miner-gpu --lang zh-CN --help
+./auto --lang en --plan
+```
+
+## Update notices
+
+The miner checks https://pool.neuralblockco.fun/api/miner-version/ikeago after connecting and once per hour. This sends the miner name and version. When the pool advertises worker reporting, the miner also sends your existing public address and worker name, selected GPU models, CUDA-visible VRAM per GPU, Linux-visible system RAM and platform (Linux or WSL2) to the same pool over HTTPS. Memory values are in MiB, with zero for unavailable readings. WSL2 reports guest RAM. The system value may exceed container limits. No private keys, serial numbers or hostnames are requested. The pool can see your public IP.
+
+Set `NB_NO_UPDATE_CHECK=1` before launch to disable both notices and reporting. The mandatory 2% fee remains unchanged. No files are downloaded or installed by the update checker. Missing support or a failed check does not stop mining. Only newer releases trigger a message, once per version per run. Use the fixed GitHub releases page and verify signatures yourself.
+
+## Hardware and memory
+
+Earlier compatibility tests ran on desktop RTX 2060 (6 and 12 GB), 2080 Ti (11 GB and modified 22 GB), 3050 (6 GB), 3090, 4060 Ti (8 GB) and 4090 cards. Seven ran for an hour. The 4090 completed a 30-minute benchmark. Those measurements exclude the public fee and reporting features. This package is NVIDIA only. Laptop GPUs and 4 GB cards remain unverified.
+
+System memory is separate from VRAM. Peak resident memory approached 15 GiB on some test hosts. Leave additional space for the OS and the developer connection. On constrained hosts try the optional auto wrapper with --workers 1 for the allocator defaults and automatic batch sizing.
+
+## Optional low RAM mode — UNTESTED on hardware
+
+**Experimental and off by default.** Only simulated GPU tests have run for this mode. RAM savings, speed and stability on real cards are unknown. No guarantee of fitting in 16 GiB.
+
+Add `--low-ram` to a single miner process. Start with one GPU and one worker. Add devices in the same process only after checking free memory, swap and audit results through a job change and a developer fee window.
+
+```sh
+NB_TRACE_MEMORY=1 ./auto --low-ram --devices 0,1 --workers 1 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+```
+
+Use `--devices 0` for one card or `--devices 0,1,2` for three. The GPU list requires no spaces. Separate processes cannot share their memory.
+
+The flag enables the existing lean caches and serializes device preparation, model uploads and background reference audits across devices. The developer connection can reuse verified data when identifiers match. Independent job and payout accounting remain in place. The helper also limits allocator arenas. With this flag the helper uses one worker per device by default. Add `--autotune` explicitly without `--workers` or `--batch` to opt into tuning.
+
+The miner checks available RAM and cgroup v2 headroom before each primary download. It uses up to two simultaneous parts when at least 4 GiB is available and one otherwise. Developer downloads use one part at a time. Direct frame transfers may still require temporary memory. This is not a hard memory cap.
+
+Initialization and job changes may take longer. Audits still check results, but busy auditors can skip more samples. Watch the per-device counters. Keep the default settings if audit coverage falls too far. The three-card 16 GiB configuration has not been validated on hardware.
+
+## Legacy low-memory setting
+
+Start with one GPU and preserve your previous build for rollback. After following the verification and setup instructions below, try
+
+```sh
+NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+```
+
+The 13 GiB service limit and RTX 5060 Ti passthrough setup remain unverified. Stop if memory continues growing toward the limit or if audits fail.
+
+Low RAM mode receives weights without the unused momentum arrays and keeps up to three historical/current models and two nonempty bound sums. Jobs and in-flight checks can retain additional data. Eviction can lead to more downloads. Verification replies now release completed work sooner and send one chunk at a time.
+
+Optional Linux cgroup v2 capture from a separate terminal outside the service, replacing PID with the miner process number
+
+    python3 watch-memory.py PID > memory.csv
+
+The helper writes counters locally and does not upload them. It samples every five seconds and stops on process exit. The cgroup totals include all processes in that group. Check parent limits too. Blank fields are unavailable. For support share only counters and approximate times of model changes, verifier activity, fee preparation and any OOM event. Never send wallet files, private keys or service credentials.
+
+## How the fee works
+
+* The primary connection stays open. The miner counts elapsed time in completed primary GPU attempts, counting overlapping devices once. After 49 active minutes it requests work separately from `pool.neuralblockco.fun:7400` under the following public developer payout address with a generated worker suffix.
+  
+  `neu1q3w58as074kwy0f0f3mfdtjakymtksyemqnw68vcztna4ja8xxdms25d68f`
+* The developer connection goes to the same pool. The pool sees the public source IP. Preparing a second session can require substantial extra network traffic and host RAM. Leave several GiB of additional memory free. The primary account name is not sent on this connection.
+* The helper allows up to 120 seconds for compatible work. Primary mining continues while it waits. A matching job opens a 60-second window for starting developer batches. A final batch can finish after the window. The developer session receives the shares and any blocks it finds. Your primary shares and blocks remain yours under the pool rules.
+* If the jobs differ in parent, model, dataset, binding or other checked fields, or the developer session stops, the user keeps the available work. Missed time is waived. No fee debt is written to disk. Active user time is checkpointed every five active seconds and at normal shutdown in $XDG_STATE_HOME/ikeago-neuralblock (default ~/.local/state/ikeago-neuralblock). The timer is per user and sorted CUDA device selection. Use a private Linux directory with mode 0700. A second process with the same selection is refused. Abrupt shutdown can lose recent work time. Interrupted windows are waived. A malformed timer stops startup and a runtime write failure suspends fee windows with a warning. The percentage concerns mining time, not individual payouts or an exact fraction of earnings.
+* Startup, connection preparation and the window are reported in the terminal. Device speed includes both routes. The main share and block counters show only the primary connection. This beta has no live fee payout validation. Run it on a test rig first and verify both sides independently before wider deployment.
+
+## Verify the release
+
+Download the miner archive and matching verification ZIP from [the beta4.5 release](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.5). Extract only the ZIP first. Compare the public key fingerprint with your trusted value `be2c0f66e569ef892dbea5195d03951506a94f2325ba43bdf64f91790a2dfbec`. Check the archive signature before extracting or executing the miner.
+
+```sh
+sha256sum Ikeago.pem
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.5.tar.xz
+```
+
+Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep beta4.4 for rollback.
+
+## First run
+
+Use a current NVIDIA driver with CUDA 13 support. On Windows run inside WSL2 with the NVIDIA driver installed on Windows. Use a Linux filesystem for the lane cache. Run as an ordinary user. Check available disk space before downloading, allowing 25 GiB for data, decompression and caches. The helper uses bash, curl, zstd, sha256sum and coreutils. Supply an existing verified lane directory instead if preferred.
+
+```sh
+sha256sum -c SHA256SUMS
+nvidia-smi
+./nb-miner-gpu --plan
+./nb-miner-gpu --selftest
+./get-lanes.sh
+```
+
+Run self-test on an idle card before mining. Stop on failure. The helper downloads the two pinned NeuralBlock mainnet training files, checks their compressed SHA-256 digests before extraction and checks the expanded files, including existing files. Use a fresh directory. The first launch may need extra time to prepare local files.
+
+## Reading the counters
+
+Share counts persist across primary reconnects and reset on process restart. Developer sessions stay separate.
+
+- `shares_sent` counts completed writes. Failed writes appear in `share_write_errors`.
+- On compatible servers, `server_recorded` counts newly recorded shares. `not_kept` and `rejected_shares` are separate.
+- `unconfirmed` counts submissions without a matching receipt. If the pool sends no receipts, all submissions remain unconfirmed.
+- `accepted` and `rejected` refer to blocks. Check pool records for actual credit.
+
+## Pool
+
+Replace the entire example account name with your public mainnet payout address followed by a dot and your worker name. Confirm the endpoint, terms and minimum payout with the pool operator. The example uses the same pool as the developer connection. This edition only connects to pool.neuralblockco.fun:7400. Other pool endpoints, solo and regtest are disabled. Confirm your payout address before launch.
+
+```sh
+./nb-miner-gpu --node pool.neuralblockco.fun:7400 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
+```
+
+Use Ctrl+C to stop. This archive installs no service. Preserve the existing miner separately for rollback.
+
+## Tuning and limits
+
+* Run ./auto in place of ./nb-miner-gpu for per-device tuning. It detects low host memory on Linux and cgroup v2, sets allocator defaults in low RAM mode, and requests tuning unless you specify workers, batch or a diagnostic option. For explicit tuning use ./nb-miner-gpu --autotune --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1 with no manual batch or worker count. Settings last for this process. Use --autotune --plan to preview.
+* NB_LOW_VRAM=1 adds headroom. NB_DOWNLOAD_PARTS accepts 1 through 8 for parallel model downloads (default 4, maximum 4 with NB_LOW_RAM=1). NB_TRACE_TRANSFERS=1 and NB_TRACE_MEMORY=1 add diagnostic output. Keep logs private.
+* The planner includes bound sum memory and verifier workspace headroom. Optional pool replay can be unavailable on smaller devices. Mining audits and winning nonce checks still apply.
+
+* Default batch ceilings scale with free device memory in GiB. Below 4 use 1, below 8 use 2, below 12 use 4, below 16 use 8, below 24 use 16, and otherwise use 32. The actual job can reduce these further. Override with --batch 1 for a conservative test. Select cards with --devices 0,1. Use --reserve-mib 1024 to leave additional headroom.
+* --vram-table estimates S6 sizing without mining. --plan uses available memory. Neither includes every runtime allocation or guarantees performance. A batch of zero in the plan means insufficient free memory. At startup look for weight transfers and dataset diagnostics before troubleshooting a zero rate.
+* For limited host RAM, prefix the mining command with NB_LOW_RAM=1. Audits remain enabled. This may cost throughput. Stop on repeated failures, missing training data or growing memory use.
+* Validation is incomplete across board variants and laptops. Verify local temperatures, sustained work, accepted shares and payout accounting before deployment. No overclock, fan or power changes.
+
+On single-GPU WSL2, when available, the lower of NVIDIA SMI and CUDA free memory is used at launch. Multi-GPU WSL2 falls back to CUDA. Close competing jobs first. A manual reserve can leave room for display use. Check the release notes for live test status. It has not been qualified for production or tested end to end on every GPU model.
