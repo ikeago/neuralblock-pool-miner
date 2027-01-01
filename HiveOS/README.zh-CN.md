@@ -1,10 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.9 矿池专版
+# Ikeago NeuralBlock RTX 20/30/40/50 · beta5.0 矿池专版
 
-## 前向注意力优化
+## Beta 5.0 更新内容
 
-Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩阵读取和缩放偏移量计算。第二遍仍使用相同的数据和舍入规则。
+保留 4.9 的前向注意力优化，S6 CUDA 内核采用更紧凑的中间结果存储方式。在上传模型状态或绑定和之前重置 CUDA 流。
 
-在一张 RTX 5090 上进行了六组配对模拟测试（批量 18，三个工作线程）。优化后平均每秒 235.64 次尝试，对照组为 234.15 次，提升约 0.64%。192 个参考输出全部匹配。这是独立的 CUDA 基准测试，矿池实测和其他显卡的表现可能有所不同。
+如果矿池拒绝提交的区块，当前任务已无法继续挖矿，且 30 秒内未收到替代任务，矿工会重新连接。收到停止指令、开始新传输或安装替代任务时将取消该计时。正常等待任务时不使用这一超时机制。在低内存模式下，无需保留验证历史的挖矿连接还会释放过期模型引用。
+
+在 Linux 或 WSL2 上，请使用 Ctrl+C 或 SIGTERM 正常退出。停止挖矿后，即使后台验证尚未完成，最后一个配合加锁的矿工也会请求 Linux 回收训练数据和掩码占用的缓存页，磁盘文件会保留。强制退出、其他读取进程或内存文件系统可能会影响回收，Windows 的内存显示可能稍后才更新。
 
 ## 自动准备训练数据
 
@@ -12,7 +14,7 @@ Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩�
 
 请在 Linux 文件系统保留 25 GiB 空间并安装 bash、coreutils、curl、zstd 和 util-linux（flock）。单独运行 `./nb-miner-gpu --prepare-lanes` 可校验或下载数据，不启动挖矿。设置 `NB_OFFLINE_LANES=1` 可禁止下载训练数据。校验失败时请检查对应文件或选择新目录，程序不会覆盖已有文件。自检和调优预览不会下载训练数据。
 
-[ikeagoneu-0.2.0_beta4.9.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/ikeagoneu-0.2.0_beta4.9.tar.gz) · [Ikeago-Verify-HiveOS-beta4.9.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/Ikeago-Verify-HiveOS-beta4.9.zip)
+[ikeagoneu-0.2.0_beta5.0.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/ikeagoneu-0.2.0_beta5.0.tar.gz) · [Ikeago-Verify-HiveOS-beta5.0.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/Ikeago-Verify-HiveOS-beta5.0.zip)
 
 新版逐卡调优支持桌面版 RTX 3070 Ti、3090、4070 Ti、4070 Ti SUPER 和 5080。系统会检查显存并重复测试候选配置。若提升不足则保留原设置。
 
@@ -24,7 +26,7 @@ Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩�
 
 需要基于 Ubuntu 22.04 的 x86-64 HiveOS、支持 CUDA 13 的 NVIDIA 驱动、Python 3.10、Bash、curl、zstd、sha256sum 和至少 25 GiB 可用空间。首次启动会下载并校验训练数据。后续启动会重新校验并复用 `/var/lib/ikeagoneu/lanes`，无需重复下载。校验失败时程序停止，不自动覆盖现有文件。
 
-在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta4.9.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
+在飞行表中创建自定义矿工。安装地址必须是已验证的同一份压缩包的 HTTPS 直链，文件名须为 `ikeagoneu-0.2.0_beta5.0.tar.gz`。不要填写验证 ZIP 或网页链接。HiveOS 自动安装不会代替手动验签。
 
 离线测试时，先验证签名，确认测试矿机没有同名的 `ikeagoneu` 目录，再解压到 `/hive/miners/custom/`。进入新目录，执行 `sha256sum -c SHA256SUMS`，全部通过后再启动。如果 HiveOS 支持预装的自定义矿工，安装地址可留空。如果面板要求填写网址，请将同一份已验证的压缩包放在可信的 HTTPS 服务器上。不要使用普通 Linux 版安装包。
 
@@ -48,7 +50,7 @@ Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩�
 
 ## 语言设置
 
-beta4.9 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
+beta5.0 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
 
 ```sh
 ./nb-miner-gpu --lang zh-CN --help
@@ -61,7 +63,7 @@ beta4.9 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值�
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.9.tar.gz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta5.0.tar.gz
 ```
 
 仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。
@@ -114,7 +116,7 @@ mkdir -p /var/lib/ikeagoneu
 
 ## 可选低内存模式
 
-**可选低内存模式尚未在真实显卡上测试，默认关闭。** 已模拟测试单卡、双卡和三卡。实际节省的内存、速度和稳定性有待验证。16 GiB 虚拟机运行三张卡仍可能耗尽内存。
+**可选低内存模式默认关闭。** 建议先用一张显卡测试，观察多轮模型更新期间的内存使用情况。16 GiB 虚拟机运行三张卡仍可能耗尽内存。
 
 要试用，请在挖矿命令中加入 `--low-ram`。先用一张显卡和一个工作线程。观察一次任务切换和一次开发者收费时段内的内存、交换空间和验证计数，再在同一进程中添加其他显卡。去掉该参数即可恢复默认行为。
 
@@ -138,7 +140,7 @@ NB_TRACE_MEMORY=1 ./auto --lang zh-CN --low-ram --devices 0,1 --workers 1 --data
 NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --lang zh-CN --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
-服务内存限制为 13 GiB 的配置和 RTX 5060 Ti 直通环境尚未验证。若占用持续逼近上限或验证失败，请停止运行。
+尚未验证服务内存限制为 13 GiB 的 RTX 5060 Ti 直通环境。若占用持续逼近上限或验证失败，请停止运行。
 
 低内存模式接收权重时会省略不用的动量数组。缓存最多保留三个当前或历史模型，以及两份非空的绑定和数据（bound sum）。正在处理的任务和验证可能保留额外数据，缓存淘汰后可能需要重新下载。验证回复会更早释放已完成的任务，每次发送一个数据块。
 

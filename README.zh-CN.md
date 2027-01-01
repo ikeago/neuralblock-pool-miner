@@ -1,10 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 · beta4.9 矿池专版
+# Ikeago NeuralBlock RTX 20/30/40/50 · beta5.0 矿池专版
 
-## 前向注意力优化
+## Beta 5.0 更新内容
 
-Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩阵读取和缩放偏移量计算。第二遍仍使用相同的数据和舍入规则。
+保留 4.9 的前向注意力优化，S6 CUDA 内核采用更紧凑的中间结果存储方式。在上传模型状态或绑定和之前重置 CUDA 流。
 
-在一张 RTX 5090 上进行了六组配对模拟测试（批量 18，三个工作线程）。优化后平均每秒 235.64 次尝试，对照组为 234.15 次，提升约 0.64%。192 个参考输出全部匹配。这是独立的 CUDA 基准测试，矿池实测和其他显卡的表现可能有所不同。
+如果矿池拒绝提交的区块，当前任务已无法继续挖矿，且 30 秒内未收到替代任务，矿工会重新连接。收到停止指令、开始新传输或安装替代任务时将取消该计时。正常等待任务时不使用这一超时机制。在低内存模式下，无需保留验证历史的挖矿连接还会释放过期模型引用。
+
+在 Linux 或 WSL2 上，请使用 Ctrl+C 或 SIGTERM 正常退出。停止挖矿后，即使后台验证尚未完成，最后一个配合加锁的矿工也会请求 Linux 回收训练数据和掩码占用的缓存页，磁盘文件会保留。强制退出、其他读取进程或内存文件系统可能会影响回收，Windows 的内存显示可能稍后才更新。
 
 ## 自动准备训练数据
 
@@ -12,11 +14,11 @@ Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩�
 
 请在 Linux 文件系统保留 25 GiB 空间并安装 bash、coreutils、curl、zstd 和 util-linux（flock）。单独运行 `./nb-miner-gpu --prepare-lanes` 可校验或下载数据，不启动挖矿。设置 `NB_OFFLINE_LANES=1` 可禁止下载训练数据。校验失败时请检查对应文件或选择新目录，程序不会覆盖已有文件。自检和调优预览不会下载训练数据。
 
-[Ikeago-Pool-beta4.9.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/Ikeago-Pool-beta4.9.tar.xz) · [Ikeago-Verify-beta4.9.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/Ikeago-Verify-beta4.9.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta4.9/HiveOS/README.zh-CN.md)
+[Ikeago-Pool-beta5.0.tar.xz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/Ikeago-Pool-beta5.0.tar.xz) · [Ikeago-Verify-beta5.0.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/Ikeago-Verify-beta5.0.zip) · [HiveOS](https://github.com/ikeago/neuralblock-pool-miner/blob/v0.2.0-beta5.0/HiveOS/README.zh-CN.md)
 
 新版逐卡调优支持桌面版 RTX 3070 Ti、3090、4070 Ti、4070 Ti SUPER 和 5080。系统会检查显存并重复测试候选配置。若提升不足则保留原设置。
 
-[English](README.md) · [下载 beta4.9](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta4.9)
+[English](README.md) · [下载 beta5.0](https://github.com/ikeago/neuralblock-pool-miner/releases/tag/v0.2.0-beta5.0)
 
 **按有效挖矿时间强制收取 2% 开发者费。** 此非官方 NVIDIA 矿工仅连接 Rector 的矿池 `pool.neuralblockco.fun:7400`。矿池费用另计。用户累计有效挖矿 49 分钟后，矿工会建立独立连接，可在最多 60 秒内启动兼容的开发者任务。错过的时间免收。开发者收款地址和计时细节见 README.md。真实开发者费到账情况尚未验证。 只需公开收款地址，切勿输入私钥或助记词。
 
@@ -24,7 +26,7 @@ Beta 4.9 在前向注意力的第一遍计算中跳过暂时用不到的值矩�
 
 ## 语言设置
 
-beta4.9 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
+beta5.0 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值为准。简体中文环境（如 `zh_CN.UTF-8`、`zh_SG` 或 `zh-Hans`）自动启用中文，其他环境默认使用英文。可以在主程序或 `./auto` 后加 `--lang zh-CN`、`--lang en` 或 `--lang auto`。如果监控脚本依赖英文日志格式，请指定 `--lang en`。诊断跟踪、驱动提示和部分底层错误可能仍显示英文。
 
 ```sh
 ./nb-miner-gpu --lang zh-CN --help
@@ -37,7 +39,7 @@ beta4.9 依次读取 `LC_ALL`、`LC_MESSAGES`、`LANG`，以第一个非空值�
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta4.9.tar.xz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig Ikeago-Pool-beta5.0.tar.xz
 ```
 
 仅在签名验证显示 **Verified OK** 后继续。将压缩包解压到新目录，保留旧版以便回退。进入新目录，在空闲显卡上检查文件并执行自检。 请保留 旧版 以便回退。
@@ -89,7 +91,7 @@ nvidia-smi
 
 ## 可选低内存模式
 
-**可选低内存模式尚未在真实显卡上测试，默认关闭。** 已模拟测试单卡、双卡和三卡。实际节省的内存、速度和稳定性有待验证。16 GiB 虚拟机运行三张卡仍可能耗尽内存。
+**可选低内存模式默认关闭。** 建议先用一张显卡测试，观察多轮模型更新期间的内存使用情况。16 GiB 虚拟机运行三张卡仍可能耗尽内存。
 
 要试用，请在挖矿命令中加入 `--low-ram`。先用一张显卡和一个工作线程。观察一次任务切换和一次开发者收费时段内的内存、交换空间和验证计数，再在同一进程中添加其他显卡。去掉该参数即可恢复默认行为。
 
@@ -113,7 +115,7 @@ NB_TRACE_MEMORY=1 ./auto --lang zh-CN --low-ram --devices 0,1 --workers 1 --data
 NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --lang zh-CN --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data ./lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
-服务内存限制为 13 GiB 的配置和 RTX 5060 Ti 直通环境尚未验证。若占用持续逼近上限或验证失败，请停止运行。
+尚未验证服务内存限制为 13 GiB 的 RTX 5060 Ti 直通环境。若占用持续逼近上限或验证失败，请停止运行。
 
 低内存模式接收权重时会省略不用的动量数组。缓存最多保留三个当前或历史模型，以及两份非空的绑定和数据（bound sum）。正在处理的任务和验证可能保留额外数据，缓存淘汰后可能需要重新下载。验证回复会更早释放已完成的任务，每次发送一个数据块。
 

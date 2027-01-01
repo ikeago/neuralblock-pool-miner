@@ -1,10 +1,12 @@
-# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta4.9 POOL ONLY
+# Ikeago NeuralBlock RTX 20/30/40/50 beta 0.2.0-beta5.0 POOL ONLY
 
-## Forward attention update
+## What changed in beta 5.0
 
-Beta 4.9 skips reading value data and calculating its scaling offsets during the first pass of forward attention. The second pass still uses the same values and rounding.
+This build keeps the forward attention improvement from 4.9 and stores intermediate results more compactly in the S6 CUDA kernels. It resets the CUDA stream before uploading model state or bound sums.
 
-In six paired synthetic tests on one RTX 5090 at batch 18 with three workers, the modified kernel averaged 235.64 attempts/s versus 234.15 for the control (+0.64%). All 192 reference outputs matched. This was an isolated CUDA benchmark. Pool performance and results on other cards may differ.
+If the pool rejects a submitted block and leaves that job spent for 30 seconds without replacement work, the miner reconnects. A stop instruction, a new transfer or a replacement job cancels this timeout. Normal waits for a job use the existing pool behavior. Low RAM mode also drops older model references on mining connections that do not need verification history.
+
+On Linux or WSL2, stop with Ctrl+C or SIGTERM. After mining stops, the last cooperating reader asks Linux to release cached token and mask pages even if a background audit is still finishing. The files stay on disk. A forced stop, another reader or a RAM-backed filesystem can prevent reclamation. Windows may take longer to show the change.
 
 ## Automatic training data setup
 
@@ -12,7 +14,7 @@ Direct launches and `./auto` now check the two pinned mainnet files at startup. 
 
 Allow 25 GiB free on a Linux filesystem. Install bash, coreutils, curl, zstd and util-linux (flock). Run `./nb-miner-gpu --prepare-lanes` to check or download without mining. Use `NB_OFFLINE_LANES=1` to prevent lane downloads. If verification fails, inspect the reported file or choose a fresh directory. Existing files are never replaced. Self-tests and planning do not fetch training data.
 
-[ikeagoneu-0.2.0_beta4.9.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/ikeagoneu-0.2.0_beta4.9.tar.gz) · [Ikeago-Verify-HiveOS-beta4.9.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta4.9/Ikeago-Verify-HiveOS-beta4.9.zip)
+[ikeagoneu-0.2.0_beta5.0.tar.gz](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/ikeagoneu-0.2.0_beta5.0.tar.gz) · [Ikeago-Verify-HiveOS-beta5.0.zip](https://github.com/ikeago/neuralblock-pool-miner/releases/download/v0.2.0-beta5.0/Ikeago-Verify-HiveOS-beta5.0.zip)
 
 Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 4070 Ti SUPER and 5080 cards. It checks free VRAM and repeats the test before changing settings.
 
@@ -24,7 +26,7 @@ Per-device tuning now tests a shortlist for desktop RTX 3070 Ti, 3090, 4070 Ti, 
 
 Use Ubuntu 22.04 based HiveOS x86-64, a CUDA 13 capable NVIDIA driver, Python 3.10, Bash, curl, zstd, sha256sum and at least 25 GiB free. First start downloads and verifies the training data. Later starts verify and reuse `/var/lib/ikeagoneu/lanes` across miner updates. A failed check stops startup and leaves existing files untouched.
 
-Choose Custom miner on the flight sheet. The installation URL must point directly over HTTPS to the verified archive named `ikeagoneu-0.2.0_beta4.9.tar.gz`. The verification ZIP and release page cannot be used as installation URLs. Verify the signature separately before trusting a download.
+Choose Custom miner on the flight sheet. The installation URL must point directly over HTTPS to the verified archive named `ikeagoneu-0.2.0_beta5.0.tar.gz`. The verification ZIP and release page cannot be used as installation URLs. Verify the signature separately before trusting a download.
 
 For a private test without a URL, verify the signature first, then extract the archive under `/hive/miners/custom/` on a test rig with no existing `ikeagoneu` directory. Check `sha256sum -c SHA256SUMS` inside the new directory before launch. Leave the installation URL blank if your HiveOS client permits a preinstalled custom miner. If the dashboard requires a URL, use the same verified archive on a trusted HTTPS host. Do not point the flight sheet at the standard Linux package.
 
@@ -69,9 +71,9 @@ Earlier compatibility tests ran on desktop RTX 2060 (6 and 12 GB), 2080 Ti (11 G
 
 System memory is separate from VRAM. Peak resident memory approached 15 GiB on some test hosts. Leave additional space for the OS and the developer connection. On constrained hosts try the optional auto wrapper with --workers 1 for the allocator defaults and automatic batch sizing.
 
-## Optional low RAM mode — UNTESTED on hardware
+## Optional low RAM mode
 
-**Experimental and off by default.** Only simulated GPU tests have run for this mode. RAM savings, speed and stability on real cards are unknown. No guarantee of fitting in 16 GiB.
+**Experimental and off by default.** Start with one GPU and monitor memory across several model changes. A 16 GiB machine may still run out of memory.
 
 Add `--low-ram` to a single miner process. Start with one GPU and one worker. Add devices in the same process only after checking free memory, swap and audit results through a job change and a developer fee window.
 
@@ -79,7 +81,7 @@ Add `--low-ram` to a single miner process. Start with one GPU and one worker. Ad
 NB_TRACE_MEMORY=1 ./auto --low-ram --devices 0,1 --workers 1 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
-Use `--devices 0` for one card or `--devices 0,1,2` for three. The GPU list requires no spaces. Separate processes cannot share their memory.
+Use `--devices 0` for one card or `--devices 0,1,2` for three. The GPU list requires no spaces. Separate processes keep separate working buffers.
 
 The flag enables the existing lean caches and serializes device preparation, model uploads and background reference audits across devices. The developer connection can reuse verified data when identifiers match. Independent job and payout accounting remain in place. The helper also limits allocator arenas. With this flag the helper uses one worker per device by default. Add `--autotune` explicitly without `--workers` or `--batch` to opt into tuning.
 
@@ -95,7 +97,7 @@ Start with one GPU and preserve your previous build for rollback. After followin
 NB_LOW_RAM=1 NB_TRACE_MEMORY=1 ./nb-miner-gpu --devices 0 --workers 1 --batch 1 --node pool.neuralblockco.fun:7400 --data /var/lib/ikeagoneu/lanes --user YOUR_PUBLIC_ADDRESS.rig1
 ```
 
-The 13 GiB service limit and RTX 5060 Ti passthrough setup remain unverified. Stop if memory continues growing toward the limit or if audits fail.
+The RTX 5060 Ti passthrough setup with a 13 GiB service limit remains unverified. Stop if memory continues growing toward the limit or if audits fail.
 
 Low RAM mode receives weights without the unused momentum arrays and keeps up to three historical/current models and two nonempty bound sums. Jobs and in-flight checks can retain additional data. Eviction can lead to more downloads. Verification replies now release completed work sooner and send one chunk at a time.
 
@@ -121,7 +123,7 @@ Download the miner archive and matching verification ZIP from the same HiveOS te
 
 ```sh
 sha256sum Ikeago.pem
-openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta4.9.tar.gz
+openssl dgst -sha256 -verify Ikeago.pem -signature Ikeago.sig ikeagoneu-0.2.0_beta5.0.tar.gz
 ```
 
 Continue only on **Verified OK**. Extract into a new directory, change to the extracted folder and keep your previous miner and flight sheet for rollback.
